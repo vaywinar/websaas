@@ -66,8 +66,8 @@ function sa_render_head(string $title): void
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{$safeTitle} — {$appName}</title>
-  <link rel="stylesheet" href="/assets/app.css?v=5">
-  <script defer src="/assets/app.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/app.css?v=6">
+  <script defer src="/assets/app.js?v=3"></script>
 </head>
 <body>
 HTML;
@@ -118,7 +118,7 @@ function sa_render_shell_start(string $activeMenu, string $pageTitle, array $use
     echo '  </nav>';
     echo '  <div class="sidebar-footer">';
     echo '    <div class="user-chip"><strong>' . $safeUser . '</strong><span>@' . $safeUsername . '</span></div>';
-    echo '    <form method="POST" action="/superadmin/logout.php" style="margin:0;">' . $csrf . '<button type="submit" class="btn btn-secondary btn-sm" title="Keluar" aria-label="Keluar">' . sa_btn('logout', 'Keluar') . '</button></form>';
+    echo '    <form method="POST" action="/superadmin/logout.php" style="margin:0;" data-confirm="Apakah Anda yakin ingin keluar dari panel Superadmin?" data-confirm-title="Konfirmasi Keluar" data-confirm-ok="Ya, Keluar" data-confirm-variant="danger">' . $csrf . '<button type="submit" class="btn btn-secondary btn-sm" title="Keluar" aria-label="Keluar">' . sa_btn('logout', 'Keluar') . '</button></form>';
     echo '  </div>';
     echo '</aside>';
 
@@ -138,7 +138,7 @@ function sa_render_shell_start(string $activeMenu, string $pageTitle, array $use
     $flash = pop_flash();
     if ($flash !== null) {
         $t = in_array($flash['type'], ['ok', 'error', 'danger', 'warning', 'info'], true) ? $flash['type'] : 'info';
-        echo '<div class="notice notice-' . $t . '">' . e((string) $flash['message']) . '</div>';
+        echo '<div data-ws-toast="' . e($t) . '" data-ws-msg="' . e((string) $flash['message']) . '" hidden></div>';
     }
 }
 

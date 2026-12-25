@@ -60,7 +60,7 @@ sa_render_shell_start('account', 'Akun & Password', $user);
 
 <section class="panel" style="max-width:640px;">
   <div class="panel-body">
-    <form method="POST">
+    <form method="POST" data-confirm="Simpan perubahan profil / password akun Anda?" data-confirm-title="Simpan Akun" data-confirm-ok="Ya, Simpan">
       <?= csrf_field() ?>
       <div class="form-grid">
         <div class="field full">

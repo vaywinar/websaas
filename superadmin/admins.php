@@ -70,7 +70,7 @@ sa_render_shell_start('admins', 'Kelola Superadmin', $user);
 <section class="panel">
   <div class="panel-head"><h2>Tambah Superadmin Baru</h2></div>
   <div class="panel-body">
-    <form method="POST">
+    <form method="POST" data-confirm="Tambahkan akun superadmin baru ini?" data-confirm-title="Tambah Superadmin" data-confirm-ok="Ya, Tambahkan">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="create">
       <div class="form-grid">
@@ -113,7 +113,7 @@ sa_render_shell_start('admins', 'Kelola Superadmin', $user);
             <td style="font-size:12px;color:var(--text-muted);"><?= e(format_datetime_id($a['last_login_at'])) ?></td>
             <td style="text-align:right;">
               <?php if ((int) $a['id'] !== $user['id']): ?>
-                <form method="POST" style="margin:0;display:inline;">
+                <form method="POST" style="margin:0;display:inline;" data-confirm="<?= (int) $a['is_active'] === 1 ? 'Nonaktifkan akun superadmin ' . e($a['username']) . '?' : 'Aktifkan kembali akun superadmin ' . e($a['username']) . '?' ?>" data-confirm-title="Ubah Status Superadmin" data-confirm-ok="Ya, Ubah Status" data-confirm-variant="<?= (int) $a['is_active'] === 1 ? 'danger' : 'primary' ?>">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="toggle">
                   <input type="hidden" name="admin_id" value="<?= (int) $a['id'] ?>">

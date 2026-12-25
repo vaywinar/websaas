@@ -52,7 +52,7 @@ sa_render_shell_start('reserved', 'Subdomain Dilindungi', $user);
 <section class="panel">
   <div class="panel-head"><h2>Tambah Subdomain ke Daftar Dilindungi</h2></div>
   <div class="panel-body">
-    <form method="POST" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+    <form method="POST" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;" data-confirm="Tambahkan subdomain ini ke daftar dilindungi?" data-confirm-title="Tambah Subdomain Dilindungi" data-confirm-ok="Ya, Tambahkan">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="add">
       <div class="field" style="min-width:200px;">
@@ -87,7 +87,7 @@ sa_render_shell_start('reserved', 'Subdomain Dilindungi', $user);
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="delete">
                   <input type="hidden" name="slug" value="<?= e($r['slug']) ?>">
-                  <button type="submit" class="btn btn-danger btn-sm" title="Hapus" aria-label="Hapus" data-confirm="Hapus '<?= e($r['slug']) ?>' dari daftar dilindungi?"><?= sa_btn('trash', 'Hapus') ?></button>
+                  <button type="submit" class="btn btn-danger btn-sm" title="Hapus" aria-label="Hapus" data-confirm-title="Hapus Subdomain Dilindungi" data-confirm-ok="Ya, Hapus" data-confirm-variant="danger" data-confirm="Hapus '<?= e($r['slug']) ?>' dari daftar dilindungi?"><?= sa_btn('trash', 'Hapus') ?></button>
                 </form>
               <?php endif; ?>
             </td>

@@ -207,6 +207,9 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
       <button type="submit" class="btn <?= $tenant['status'] === 'active' ? 'btn-danger' : 'btn-primary' ?>"
               title="<?= $tenant['status'] === 'active' ? 'Suspend Subdomain' : 'Aktifkan Subdomain' ?>"
               aria-label="<?= $tenant['status'] === 'active' ? 'Suspend Subdomain' : 'Aktifkan Subdomain' ?>"
+              data-confirm-title="<?= $tenant['status'] === 'active' ? 'Suspend Subdomain' : 'Aktifkan Subdomain' ?>"
+              data-confirm-ok="<?= $tenant['status'] === 'active' ? 'Ya, Suspend' : 'Ya, Aktifkan' ?>"
+              data-confirm-variant="<?= $tenant['status'] === 'active' ? 'danger' : 'primary' ?>"
               data-confirm="<?= $tenant['status'] === 'active' ? 'Nonaktifkan subdomain ini (tampil maintenance & blokir SSL On-Demand)?' : 'Aktifkan kembali subdomain ini?' ?>">
         <?= sa_btn('power', $tenant['status'] === 'active' ? 'Suspend Subdomain' : 'Aktifkan Subdomain') ?>
       </button>
@@ -224,7 +227,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
     <span class="pill pill-info">Maks <?= $maxZipMb ?> MB</span>
   </div>
   <div class="panel-body">
-    <form method="POST" enctype="multipart/form-data" data-loading="Mengekstrak &amp; memvalidasi ZIP...">
+    <form method="POST" enctype="multipart/form-data" data-loading="Mengekstrak &amp; memvalidasi ZIP..." data-confirm="Upload dan deploy file ZIP ini ke website sekolah? Data persisten yang sudah ada akan dipertahankan bila dicentang." data-confirm-title="Konfirmasi Deploy ZIP" data-confirm-ok="Ya, Upload &amp; Deploy">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="upload_zip">
 
@@ -262,7 +265,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
         <h2>Penyimpanan &amp; Backup</h2>
         <p>Pantau kuota dan buat cadangan ZIP 1 klik.</p>
       </div>
-      <form method="POST" style="margin:0;">
+      <form method="POST" style="margin:0;" data-confirm="Hitung ulang total pemakaian disk subdomain ini sekarang?" data-confirm-title="Hitung Ulang Disk" data-confirm-ok="Ya, Hitung Ulang">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="refresh_disk">
         <button type="submit" class="btn btn-secondary btn-sm" title="Hitung Ulang Disk" aria-label="Hitung Ulang Disk"><?= sa_btn('reset', 'Hitung Ulang Disk') ?></button>
@@ -278,13 +281,13 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-        <form method="POST" style="margin:0;">
+        <form method="POST" style="margin:0;" data-confirm="Buat cadangan ZIP penuh (kode + data + uploads) untuk subdomain ini?" data-confirm-title="Backup Penuh" data-confirm-ok="Ya, Backup Penuh">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="create_backup">
           <input type="hidden" name="backup_type" value="full">
           <button type="submit" class="btn btn-primary btn-sm" title="Backup Penuh (Kode + Data)" aria-label="Backup Penuh"><?= sa_btn('archive', 'Backup Penuh (Kode + Data)') ?></button>
         </form>
-        <form method="POST" style="margin:0;">
+        <form method="POST" style="margin:0;" data-confirm="Buat cadangan kode website saja (tanpa folder data/uploads) untuk subdomain ini?" data-confirm-title="Backup Kode" data-confirm-ok="Ya, Backup Kode">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="create_backup">
           <input type="hidden" name="backup_type" value="code">
@@ -311,13 +314,13 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="rollback">
                         <input type="hidden" name="backup_file" value="<?= e($b['filename']) ?>">
-                        <button type="submit" class="btn btn-secondary btn-sm" title="Rollback" aria-label="Rollback" data-confirm="Rollback kode dari backup ini? File data/uploads tetap dipertahankan."><?= sa_btn('history', 'Rollback') ?></button>
+                        <button type="submit" class="btn btn-secondary btn-sm" title="Rollback" aria-label="Rollback" data-confirm-title="Konfirmasi Rollback" data-confirm-ok="Ya, Rollback" data-confirm="Rollback kode dari backup ini? File data/uploads tetap dipertahankan."><?= sa_btn('history', 'Rollback') ?></button>
                       </form>
                       <form method="POST" style="margin:0;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete_backup">
                         <input type="hidden" name="backup_file" value="<?= e($b['filename']) ?>">
-                        <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus backup" aria-label="Hapus backup" data-confirm="Hapus file backup ini?"><?= sa_icon('trash') ?></button>
+                        <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus backup" aria-label="Hapus backup" data-confirm-title="Hapus Backup" data-confirm-ok="Ya, Hapus" data-confirm-variant="danger" data-confirm="Hapus file backup ini?"><?= sa_icon('trash') ?></button>
                       </form>
                     </div>
                   </td>
@@ -339,7 +342,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
       </div>
     </div>
     <div class="panel-body">
-      <form method="POST">
+      <form method="POST" data-confirm="Simpan perubahan pengaturan subdomain sekolah ini?" data-confirm-title="Simpan Pengaturan" data-confirm-ok="Ya, Simpan">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="update_meta">
         <div class="form-grid">
@@ -427,7 +430,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
     </div>
   </div>
   <div class="panel-body">
-    <form method="POST" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <form method="POST" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;" data-confirm="PERINGATAN: seluruh kode, database SQLite, foto uploads, dan backup subdomain ini akan dihapus PERMANEN. Lanjutkan?" data-confirm-title="Hapus Subdomain Permanen" data-confirm-ok="Ya, Hapus Permanen" data-confirm-variant="danger">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="delete_tenant">
       <input type="text" name="confirm_slug" placeholder="Ketik '<?= e($slug) ?>' untuk konfirmasi" class="mono" style="max-width:300px;" required>

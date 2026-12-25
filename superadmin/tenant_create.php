@@ -121,9 +121,10 @@ sa_render_shell_start('add_tenant', 'Buat Subdomain Baru', $user);
 
 <?php if ($error !== ''): ?>
   <div class="notice notice-error"><?= e($error) ?></div>
+  <div data-ws-toast="error" data-ws-msg="<?= e($error) ?>" hidden></div>
 <?php endif; ?>
 
-<form method="POST" enctype="multipart/form-data" data-loading="Membuat subdomain &amp; memproses ZIP...">
+<form method="POST" enctype="multipart/form-data" data-loading="Membuat subdomain &amp; memproses ZIP..." data-confirm="Buat subdomain sekolah baru dengan pengaturan ini?" data-confirm-title="Konfirmasi Buat Subdomain" data-confirm-ok="Ya, Buat Subdomain">
   <?= csrf_field() ?>
 
   <section class="panel">

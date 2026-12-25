@@ -44,6 +44,7 @@ sa_render_head('Login Superadmin');
 
     <?php if ($error !== ''): ?>
       <div class="notice notice-error"><?= e($error) ?></div>
+      <div data-ws-toast="error" data-ws-msg="<?= e($error) ?>" hidden></div>
     <?php endif; ?>
 
     <form method="POST" data-loading="Memverifikasi...">

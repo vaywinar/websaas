@@ -103,7 +103,7 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
 <!-- Form Buat File Baru -->
 <section class="panel">
   <div class="panel-body" style="padding:12px 16px;">
-    <form method="POST" class="filter-bar">
+    <form method="POST" class="filter-bar" data-confirm="Buat file baru pada lokasi folder ini?" data-confirm-title="Buat File Baru" data-confirm-ok="Ya, Buat File">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="create_file">
       <input type="hidden" name="dir" value="<?= e($currentDir) ?>">
@@ -156,7 +156,7 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
                       <input type="hidden" name="action" value="delete_file">
                       <input type="hidden" name="dir" value="<?= e($currentDir) ?>">
                       <input type="hidden" name="file_rel" value="<?= e($item['rel']) ?>">
-                      <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus file" aria-label="Hapus file" data-confirm="Hapus file '<?= e($item['rel']) ?>'?"><?= sa_icon('trash') ?></button>
+                      <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus file" aria-label="Hapus file" data-confirm-title="Hapus File" data-confirm-ok="Ya, Hapus" data-confirm-variant="danger" data-confirm="Hapus file '<?= e($item['rel']) ?>'?"><?= sa_icon('trash') ?></button>
                     </form>
                   <?php endif; ?>
                 </td>
@@ -184,7 +184,7 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
         <span class="pill pill-info">Ctrl+S untuk Simpan</span>
       </div>
       <div class="panel-body">
-        <form method="POST" id="codeEditorForm">
+        <form method="POST" id="codeEditorForm" data-confirm="Simpan perubahan pada file ini? Perubahan langsung aktif di website sekolah." data-confirm-title="Simpan File" data-confirm-ok="Ya, Simpan">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="save_file">
           <input type="hidden" name="dir" value="<?= e($currentDir) ?>">
@@ -204,7 +204,11 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
         area.addEventListener('keydown', function (e) {
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
             e.preventDefault();
-            form.submit();
+            if (typeof form.requestSubmit === 'function') {
+              form.requestSubmit();
+            } else {
+              form.submit();
+            }
             return;
           }
           if (e.key === 'Tab') {

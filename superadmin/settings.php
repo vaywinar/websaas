@@ -41,7 +41,7 @@ sa_render_shell_start('settings', 'Pengaturan Sistem', $user);
 
 <section class="panel">
   <div class="panel-body">
-    <form method="POST">
+    <form method="POST" data-confirm="Simpan perubahan pengaturan sistem global ini?" data-confirm-title="Simpan Pengaturan Sistem" data-confirm-ok="Ya, Simpan">
       <?= csrf_field() ?>
       <div class="form-grid">
         <div class="field full">
