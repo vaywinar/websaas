@@ -1,0 +1,50 @@
+{
+    on_demand_tls {
+        ask http://127.0.0.1:8002/api/check-domain.php
+    }
+}
+
+eduvay.my.id, www.eduvay.my.id, vps.eduvay.my.id {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+    reverse_proxy 127.0.0.1:8000
+}
+
+absen-vps.eduvay.my.id {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8001
+}
+
+ws-vps.eduvay.my.id {
+    reverse_proxy 127.0.0.1:3002
+}
+
+panel.eduvay.my.id {
+    tls {
+        on_demand
+    }
+    encode zstd gzip
+    request_body {
+        max_size 60MB
+    }
+    @blocked path_regexp blocked (?i)(\.(db|sqlite|sqlite3|db-wal|db-shm|sqlite-wal|sqlite-shm|sql|zip|log|bak|env|htaccess|htpasswd)$|/\.(git|env))
+    respond @blocked 403
+    reverse_proxy 127.0.0.1:8002
+}
+
+https:// {
+    tls {
+        on_demand
+    }
+    encode zstd gzip
+    @blocked path_regexp blocked (?i)(\.(db|sqlite|sqlite3|db-wal|db-shm|sqlite-wal|sqlite-shm|sql|zip|log|bak|old|env|htaccess|htpasswd)$|/\.git|/\.env)
+    respond @blocked 403
+    @uploads_php path_regexp uploads_php (?i)/uploads/.*\.(php[0-9]?|phtml|phar|pht|sh|pl|py|cgi)$
+    respond @uploads_php 403
+    reverse_proxy 127.0.0.1:8002
+}

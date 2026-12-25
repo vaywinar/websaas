@@ -1,0 +1,35 @@
+{
+    frankenphp {
+        php_ini upload_max_filesize 55M
+        php_ini post_max_size 60M
+        php_ini max_execution_time 120
+        php_ini memory_limit 192M
+        php_ini opcache.validate_timestamps 1
+        php_ini opcache.revalidate_freq 2
+        php_ini expose_php Off
+        php_ini session.use_strict_mode 1
+        php_ini session.cookie_httponly 1
+    }
+    auto_https off
+    admin off
+}
+
+:8002 {
+    bind 127.0.0.1
+    root * /opt/websaas/public
+    encode zstd gzip
+
+    # Blokir file database, backup ZIP, env, log, & file tersembunyi
+    @blocked path_regexp blocked (?i)(\.(db|sqlite|sqlite3|db-wal|db-shm|sqlite-wal|sqlite-shm|sql|zip|log|bak|old|env|htaccess|htpasswd)$|/\.git|/\.env)
+    respond @blocked 403
+
+    # Blokir eksekusi skrip di dalam folder uploads/
+    @uploads_php path_regexp uploads_php (?i)/uploads/.*\.(php[0-9]?|phtml|phar|pht|sh|pl|py|cgi)$
+    respond @uploads_php 403
+
+    # Seluruh request masuk ke Front Controller tunggal public/router.php
+    rewrite * /router.php
+    php_server {
+        index router.php
+    }
+}
