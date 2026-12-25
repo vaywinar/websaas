@@ -60,7 +60,7 @@ sa_render_shell_start('settings', 'Pengaturan Sistem', $user);
         </div>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+        <button type="submit" class="btn btn-primary" title="Simpan Pengaturan" aria-label="Simpan Pengaturan"><?= sa_btn('save', 'Simpan Pengaturan') ?></button>
       </div>
     </form>
   </div>

@@ -81,7 +81,7 @@ sa_render_shell_start('account', 'Akun & Password', $user);
         </div>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        <button type="submit" class="btn btn-primary" title="Simpan Perubahan" aria-label="Simpan Perubahan"><?= sa_btn('save', 'Simpan Perubahan') ?></button>
       </div>
     </form>
   </div>

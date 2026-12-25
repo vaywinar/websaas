@@ -116,7 +116,7 @@ sa_render_shell_start('add_tenant', 'Buat Subdomain Baru', $user);
     <h1>Buat Subdomain Sekolah Baru</h1>
     <p>Subdomain bisa dibuat kosong dulu (halaman starter otomatis) atau langsung dengan upload file ZIP.</p>
   </div>
-  <a href="/superadmin/tenants.php" class="btn btn-secondary">← Kembali ke Daftar</a>
+  <a href="/superadmin/tenants.php" class="btn btn-secondary" title="Kembali ke Daftar" aria-label="Kembali ke Daftar"><?= sa_btn('back', 'Kembali ke Daftar') ?></a>
 </div>
 
 <?php if ($error !== ''): ?>
@@ -209,8 +209,8 @@ sa_render_shell_start('add_tenant', 'Buat Subdomain Baru', $user);
       </ul>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Buat Subdomain Sekarang</button>
-        <a href="/superadmin/tenants.php" class="btn btn-secondary">Batal</a>
+        <button type="submit" class="btn btn-primary" title="Buat Subdomain Sekarang" aria-label="Buat Subdomain Sekarang"><?= sa_btn('plus', 'Buat Subdomain Sekarang') ?></button>
+        <a href="/superadmin/tenants.php" class="btn btn-secondary" title="Batal" aria-label="Batal"><?= sa_btn('x', 'Batal') ?></a>
       </div>
     </div>
   </section>

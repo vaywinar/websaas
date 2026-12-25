@@ -47,26 +47,26 @@ sa_render_shell_start('tenants', 'Subdomain Sekolah', $user);
     <h1>Daftar Subdomain Sekolah</h1>
     <p>Total <?= count($tenants) ?> tenant ditampilkan dari domain <span class="mono">*.<?= e($baseDomain) ?></span>.</p>
   </div>
-  <a href="/superadmin/tenant_create.php" class="btn btn-primary">+ Buat Subdomain Baru</a>
+  <a href="/superadmin/tenant_create.php" class="btn btn-primary" title="Buat Subdomain Baru" aria-label="Buat Subdomain Baru"><?= sa_btn('plus', 'Buat Subdomain Baru') ?></a>
 </div>
 
 <section class="panel">
   <div class="panel-body" style="padding:14px 18px;">
-    <form method="GET" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-      <input type="text" name="q" value="<?= e($q) ?>" placeholder="Cari nama sekolah, subdomain, NPSN..." style="max-width:300px;">
-      <select name="status" style="max-width:160px;">
+    <form method="GET" class="filter-bar">
+      <input type="text" name="q" value="<?= e($q) ?>" placeholder="Cari nama sekolah, subdomain, NPSN...">
+      <select name="status">
         <option value="">Semua Status</option>
         <option value="active" <?= $statusFilter === 'active' ? 'selected' : '' ?>>Aktif</option>
         <option value="suspended" <?= $statusFilter === 'suspended' ? 'selected' : '' ?>>Suspend</option>
       </select>
-      <select name="mode" style="max-width:190px;">
+      <select name="mode">
         <option value="">Semua Mode</option>
         <option value="php_sqlite" <?= $modeFilter === 'php_sqlite' ? 'selected' : '' ?>>PHP Native + SQLite</option>
         <option value="static" <?= $modeFilter === 'static' ? 'selected' : '' ?>>HTML Statis</option>
       </select>
-      <button type="submit" class="btn btn-secondary">Filter</button>
+      <button type="submit" class="btn btn-secondary" title="Filter" aria-label="Filter"><?= sa_btn('filter', 'Filter') ?></button>
       <?php if ($q !== '' || $statusFilter !== '' || $modeFilter !== ''): ?>
-        <a href="/superadmin/tenants.php" class="btn btn-secondary">Reset</a>
+        <a href="/superadmin/tenants.php" class="btn btn-secondary" title="Reset" aria-label="Reset"><?= sa_btn('reset', 'Reset') ?></a>
       <?php endif; ?>
     </form>
   </div>
@@ -134,7 +134,7 @@ sa_render_shell_start('tenants', 'Subdomain Sekolah', $user);
                 <?= e(format_datetime_id($t['last_deploy_at'] ?: $t['created_at'])) ?>
               </td>
               <td style="text-align:right;">
-                <a href="/superadmin/tenant_detail.php?id=<?= (int) $t['id'] ?>" class="btn btn-primary btn-sm">Kelola / Upload ZIP</a>
+                <a href="/superadmin/tenant_detail.php?id=<?= (int) $t['id'] ?>" class="btn btn-primary btn-sm" title="Kelola / Upload ZIP" aria-label="Kelola / Upload ZIP"><?= sa_btn('upload', 'Kelola / Upload ZIP') ?></a>
               </td>
             </tr>
           <?php endforeach; ?>

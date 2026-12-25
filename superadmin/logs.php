@@ -44,17 +44,17 @@ sa_render_shell_start('logs', 'Log Aktivitas', $user);
 
 <section class="panel">
   <div class="panel-body" style="padding:14px 18px;">
-    <form method="GET" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-      <input type="text" name="q" value="<?= e($q) ?>" placeholder="Cari aksi, subdomain, pelaku, pesan..." style="max-width:320px;">
-      <select name="status" style="max-width:160px;">
+    <form method="GET" class="filter-bar">
+      <input type="text" name="q" value="<?= e($q) ?>" placeholder="Cari aksi, subdomain, pelaku, pesan...">
+      <select name="status">
         <option value="">Semua Status</option>
         <option value="ok" <?= $status === 'ok' ? 'selected' : '' ?>>OK</option>
         <option value="info" <?= $status === 'info' ? 'selected' : '' ?>>Info</option>
         <option value="error" <?= $status === 'error' ? 'selected' : '' ?>>Error</option>
       </select>
-      <button type="submit" class="btn btn-secondary">Filter</button>
+      <button type="submit" class="btn btn-secondary" title="Filter" aria-label="Filter"><?= sa_btn('filter', 'Filter') ?></button>
       <?php if ($q !== '' || $status !== ''): ?>
-        <a href="/superadmin/logs.php" class="btn btn-secondary">Reset</a>
+        <a href="/superadmin/logs.php" class="btn btn-secondary" title="Reset" aria-label="Reset"><?= sa_btn('reset', 'Reset') ?></a>
       <?php endif; ?>
     </form>
   </div>

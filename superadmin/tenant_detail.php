@@ -199,14 +199,16 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
     </p>
   </div>
   <div class="actions-inline">
-    <a href="/superadmin/tenant_files.php?id=<?= $tenantId ?>" class="btn btn-secondary">Editor File Cepat</a>
-    <a href="<?= e($previewUrl) ?>" target="_blank" rel="noopener" class="btn btn-secondary">Buka Website ↗</a>
+    <a href="/superadmin/tenant_files.php?id=<?= $tenantId ?>" class="btn btn-secondary" title="Editor File Cepat" aria-label="Editor File Cepat"><?= sa_btn('code', 'Editor File Cepat') ?></a>
+    <a href="<?= e($previewUrl) ?>" target="_blank" rel="noopener" class="btn btn-secondary" title="Buka Website" aria-label="Buka Website"><?= sa_btn('external', 'Buka Website') ?></a>
     <form method="POST" style="margin:0;">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="toggle_status">
       <button type="submit" class="btn <?= $tenant['status'] === 'active' ? 'btn-danger' : 'btn-primary' ?>"
+              title="<?= $tenant['status'] === 'active' ? 'Suspend Subdomain' : 'Aktifkan Subdomain' ?>"
+              aria-label="<?= $tenant['status'] === 'active' ? 'Suspend Subdomain' : 'Aktifkan Subdomain' ?>"
               data-confirm="<?= $tenant['status'] === 'active' ? 'Nonaktifkan subdomain ini (tampil maintenance & blokir SSL On-Demand)?' : 'Aktifkan kembali subdomain ini?' ?>">
-        <?= $tenant['status'] === 'active' ? 'Suspend Subdomain' : 'Aktifkan Subdomain' ?>
+        <?= sa_btn('power', $tenant['status'] === 'active' ? 'Suspend Subdomain' : 'Aktifkan Subdomain') ?>
       </button>
     </form>
   </div>
@@ -246,7 +248,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Upload &amp; Deploy ZIP</button>
+        <button type="submit" class="btn btn-primary" title="Upload & Deploy ZIP" aria-label="Upload & Deploy ZIP"><?= sa_btn('upload', 'Upload & Deploy ZIP') ?></button>
       </div>
     </form>
   </div>
@@ -263,7 +265,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
       <form method="POST" style="margin:0;">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="refresh_disk">
-        <button type="submit" class="btn btn-secondary btn-sm">Hitung Ulang Disk</button>
+        <button type="submit" class="btn btn-secondary btn-sm" title="Hitung Ulang Disk" aria-label="Hitung Ulang Disk"><?= sa_btn('reset', 'Hitung Ulang Disk') ?></button>
       </form>
     </div>
     <div class="panel-body">
@@ -280,13 +282,13 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="create_backup">
           <input type="hidden" name="backup_type" value="full">
-          <button type="submit" class="btn btn-primary btn-sm">+ Backup Penuh (Kode + Data)</button>
+          <button type="submit" class="btn btn-primary btn-sm" title="Backup Penuh (Kode + Data)" aria-label="Backup Penuh"><?= sa_btn('archive', 'Backup Penuh (Kode + Data)') ?></button>
         </form>
         <form method="POST" style="margin:0;">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="create_backup">
           <input type="hidden" name="backup_type" value="code">
-          <button type="submit" class="btn btn-secondary btn-sm">+ Backup Kode Saja</button>
+          <button type="submit" class="btn btn-secondary btn-sm" title="Backup Kode Saja" aria-label="Backup Kode Saja"><?= sa_btn('archive', 'Backup Kode Saja') ?></button>
         </form>
       </div>
 
@@ -304,18 +306,18 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
                   <td class="mono" style="font-size:12px;white-space:nowrap;"><?= e(format_bytes($b['size'])) ?></td>
                   <td>
                     <div class="actions-inline">
-                      <a href="/superadmin/backup_download.php?id=<?= $tenantId ?>&amp;file=<?= urlencode($b['filename']) ?>" class="btn btn-secondary btn-sm">Unduh</a>
+                      <a href="/superadmin/backup_download.php?id=<?= $tenantId ?>&amp;file=<?= urlencode($b['filename']) ?>" class="btn btn-secondary btn-sm" title="Unduh" aria-label="Unduh"><?= sa_btn('download', 'Unduh') ?></a>
                       <form method="POST" style="margin:0;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="rollback">
                         <input type="hidden" name="backup_file" value="<?= e($b['filename']) ?>">
-                        <button type="submit" class="btn btn-secondary btn-sm" data-confirm="Rollback kode dari backup ini? File data/uploads tetap dipertahankan.">Rollback</button>
+                        <button type="submit" class="btn btn-secondary btn-sm" title="Rollback" aria-label="Rollback" data-confirm="Rollback kode dari backup ini? File data/uploads tetap dipertahankan."><?= sa_btn('history', 'Rollback') ?></button>
                       </form>
                       <form method="POST" style="margin:0;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete_backup">
                         <input type="hidden" name="backup_file" value="<?= e($b['filename']) ?>">
-                        <button type="submit" class="btn btn-danger btn-sm" data-confirm="Hapus file backup ini?">×</button>
+                        <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus backup" aria-label="Hapus backup" data-confirm="Hapus file backup ini?"><?= sa_icon('trash') ?></button>
                       </form>
                     </div>
                   </td>
@@ -378,7 +380,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
           </div>
         </div>
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+          <button type="submit" class="btn btn-primary" title="Simpan Perubahan" aria-label="Simpan Perubahan"><?= sa_btn('save', 'Simpan Perubahan') ?></button>
         </div>
       </form>
     </div>
@@ -418,7 +420,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
 
 <!-- Zona Berbahaya -->
 <section class="panel" style="border-color:var(--danger-border);">
-  <div class="panel-head" style="background:var(--danger-soft);">
+  <div class="panel-head" style="border-bottom-color:var(--danger-border);">
     <div>
       <h2 style="color:var(--danger);">Hapus Subdomain Permanen</h2>
       <p>Menghapus seluruh kode website, database SQLite tenant, foto uploads, dan backup milik sekolah ini.</p>
@@ -429,7 +431,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="delete_tenant">
       <input type="text" name="confirm_slug" placeholder="Ketik '<?= e($slug) ?>' untuk konfirmasi" class="mono" style="max-width:300px;" required>
-      <button type="submit" class="btn btn-danger" data-confirm="PERINGATAN: seluruh data dan backup subdomain ini akan dihapus permanen. Lanjutkan?">Hapus Permanen</button>
+      <button type="submit" class="btn btn-danger" title="Hapus Permanen" aria-label="Hapus Permanen" data-confirm="PERINGATAN: seluruh data dan backup subdomain ini akan dihapus permanen. Lanjutkan?"><?= sa_btn('trash', 'Hapus Permanen') ?></button>
     </form>
   </div>
 </section>

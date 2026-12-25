@@ -63,7 +63,7 @@ sa_render_shell_start('reserved', 'Subdomain Dilindungi', $user);
         <label for="reason">Alasan / Layanan</label>
         <input type="text" id="reason" name="reason" placeholder="Contoh: Layanan internal kantor" required>
       </div>
-      <button type="submit" class="btn btn-primary">Tambah</button>
+      <button type="submit" class="btn btn-primary" title="Tambah" aria-label="Tambah"><?= sa_btn('plus', 'Tambah') ?></button>
     </form>
   </div>
 </section>
@@ -87,7 +87,7 @@ sa_render_shell_start('reserved', 'Subdomain Dilindungi', $user);
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="delete">
                   <input type="hidden" name="slug" value="<?= e($r['slug']) ?>">
-                  <button type="submit" class="btn btn-danger btn-sm" data-confirm="Hapus '<?= e($r['slug']) ?>' dari daftar dilindungi?">Hapus</button>
+                  <button type="submit" class="btn btn-danger btn-sm" title="Hapus" aria-label="Hapus" data-confirm="Hapus '<?= e($r['slug']) ?>' dari daftar dilindungi?"><?= sa_btn('trash', 'Hapus') ?></button>
                 </form>
               <?php endif; ?>
             </td>

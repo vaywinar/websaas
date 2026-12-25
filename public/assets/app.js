@@ -100,7 +100,13 @@
         const btn = form.querySelector('button[type="submit"]');
         if (btn) {
           btn.disabled = true;
-          btn.textContent = form.getAttribute('data-loading') || 'Memproses...';
+          const lbl = btn.querySelector('.btn-lbl');
+          const msg = form.getAttribute('data-loading') || 'Memproses...';
+          if (lbl) {
+            lbl.textContent = msg;
+          } else {
+            btn.setAttribute('title', msg);
+          }
         }
       });
     });

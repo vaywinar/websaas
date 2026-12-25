@@ -88,7 +88,7 @@ sa_render_shell_start('admins', 'Kelola Superadmin', $user);
         </div>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Tambah Superadmin</button>
+        <button type="submit" class="btn btn-primary" title="Tambah Superadmin" aria-label="Tambah Superadmin"><?= sa_btn('user_plus', 'Tambah Superadmin') ?></button>
       </div>
     </form>
   </div>
@@ -117,8 +117,8 @@ sa_render_shell_start('admins', 'Kelola Superadmin', $user);
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="toggle">
                   <input type="hidden" name="admin_id" value="<?= (int) $a['id'] ?>">
-                  <button type="submit" class="btn btn-secondary btn-sm">
-                    <?= (int) $a['is_active'] === 1 ? 'Nonaktifkan' : 'Aktifkan' ?>
+                  <button type="submit" class="btn btn-secondary btn-sm" title="<?= (int) $a['is_active'] === 1 ? 'Nonaktifkan' : 'Aktifkan' ?>" aria-label="<?= (int) $a['is_active'] === 1 ? 'Nonaktifkan' : 'Aktifkan' ?>">
+                    <?= sa_btn('power', (int) $a['is_active'] === 1 ? 'Nonaktifkan' : 'Aktifkan') ?>
                   </button>
                 </form>
               <?php endif; ?>

@@ -95,26 +95,26 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
     </p>
   </div>
   <div class="actions-inline">
-    <a href="<?= e($previewUrl) ?>" target="_blank" rel="noopener" class="btn btn-secondary">Preview Web ↗</a>
-    <a href="/superadmin/tenant_detail.php?id=<?= $tenantId ?>" class="btn btn-secondary">← Kembali ke Detail</a>
+    <a href="<?= e($previewUrl) ?>" target="_blank" rel="noopener" class="btn btn-secondary" title="Preview Web" aria-label="Preview Web"><?= sa_btn('external', 'Preview Web') ?></a>
+    <a href="/superadmin/tenant_detail.php?id=<?= $tenantId ?>" class="btn btn-secondary" title="Kembali ke Detail" aria-label="Kembali ke Detail"><?= sa_btn('back', 'Kembali ke Detail') ?></a>
   </div>
 </div>
 
 <!-- Form Buat File Baru -->
 <section class="panel">
   <div class="panel-body" style="padding:12px 16px;">
-    <form method="POST" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <form method="POST" class="filter-bar">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="create_file">
       <input type="hidden" name="dir" value="<?= e($currentDir) ?>">
       <span class="mono" style="font-size:12px;color:var(--text-muted);">Lokasi: /<?= e($currentDir !== '' ? $currentDir . '/' : '') ?></span>
-      <input type="text" name="new_file_path" class="mono" placeholder="contoh: custom.js atau info/pengumuman.html" style="max-width:320px;" required>
-      <button type="submit" class="btn btn-primary btn-sm">+ Buat File Baru</button>
+      <input type="text" name="new_file_path" class="mono" placeholder="contoh: custom.js atau info/pengumuman.html" required>
+      <button type="submit" class="btn btn-primary btn-sm" title="Buat File Baru" aria-label="Buat File Baru"><?= sa_btn('file_plus', 'Buat File Baru') ?></button>
     </form>
   </div>
 </section>
 
-<div style="display:grid;grid-template-columns:minmax(260px, 340px) minmax(0, 1fr);gap:16px;align-items:start;">
+<div class="editor-grid">
   <!-- Daftar File & Folder -->
   <section class="panel" style="margin-bottom:0;">
     <div class="panel-head" style="padding:12px 14px;">
@@ -137,7 +137,7 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
               <?php
                 $isActive = ($activeFile !== null && $activeFile['rel'] === $item['rel']);
               ?>
-              <tr style="<?= $isActive ? 'background:var(--accent-soft);' : '' ?>">
+              <tr<?= $isActive ? ' class="row-active"' : '' ?>>
                 <td style="padding:8px 12px;">
                   <?php if ($item['is_dir']): ?>
                     <a href="/superadmin/tenant_files.php?id=<?= $tenantId ?>&amp;dir=<?= urlencode($item['rel']) ?>" style="font-weight:600;color:var(--text);">📁 <?= e($item['name']) ?></a>
@@ -156,7 +156,7 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
                       <input type="hidden" name="action" value="delete_file">
                       <input type="hidden" name="dir" value="<?= e($currentDir) ?>">
                       <input type="hidden" name="file_rel" value="<?= e($item['rel']) ?>">
-                      <button type="submit" class="btn btn-danger btn-sm" style="padding:2px 7px;" title="Hapus file" data-confirm="Hapus file '<?= e($item['rel']) ?>'?">×</button>
+                      <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus file" aria-label="Hapus file" data-confirm="Hapus file '<?= e($item['rel']) ?>'?"><?= sa_icon('trash') ?></button>
                     </form>
                   <?php endif; ?>
                 </td>
@@ -189,10 +189,10 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
           <input type="hidden" name="action" value="save_file">
           <input type="hidden" name="dir" value="<?= e($currentDir) ?>">
           <input type="hidden" name="file_rel" value="<?= e($activeFile['rel']) ?>">
-          <textarea id="codeEditorArea" name="content" spellcheck="false" style="width:100%;min-height:520px;font-family:var(--mono);font-size:13px;line-height:1.55;tab-size:2;white-space:pre;overflow:auto;"><?= e($activeFile['content']) ?></textarea>
+          <textarea id="codeEditorArea" name="content" spellcheck="false" class="editor-textarea"><?= e($activeFile['content']) ?></textarea>
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-            <a href="<?= e($previewUrl) ?>" target="_blank" rel="noopener" class="btn btn-secondary">Preview Website ↗</a>
+            <button type="submit" class="btn btn-primary" title="Simpan Perubahan" aria-label="Simpan Perubahan"><?= sa_btn('save', 'Simpan Perubahan') ?></button>
+            <a href="<?= e($previewUrl) ?>" target="_blank" rel="noopener" class="btn btn-secondary" title="Preview Website" aria-label="Preview Website"><?= sa_btn('external', 'Preview Website') ?></a>
           </div>
         </form>
       </div>
@@ -220,11 +220,5 @@ sa_render_shell_start('tenants', 'Editor File Cepat', $user);
     <?php endif; ?>
   </section>
 </div>
-
-<style>
-@media (max-width: 860px) {
-  .content > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
-}
-</style>
 
 <?php sa_render_shell_end(); ?>

@@ -56,11 +56,11 @@ sa_render_head('Login Superadmin');
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Masuk</button>
+      <button type="submit" class="btn btn-primary btn-keep-label" style="width:100%;padding:10px;"><?= sa_btn('login', 'Masuk') ?></button>
     </form>
 
     <div style="margin-top:18px;text-align:center;">
-      <button type="button" class="btn btn-secondary btn-sm" id="themeToggle">☾ Ganti Tema</button>
+      <button type="button" class="btn btn-secondary btn-icon" id="themeToggle" title="Ganti tema" aria-label="Ganti tema">☾</button>
     </div>
   </div>
 </div>

@@ -28,8 +28,8 @@ sa_render_shell_start('dashboard', 'Dashboard', $user);
     <p>Domain inti <span class="mono">*.<?= e($baseDomain) ?></span> &middot; Control Plane SQLite WAL (<?= e(format_bytes($dbSize)) ?>)</p>
   </div>
   <div class="actions-inline">
-    <a href="/superadmin/tenant_create.php" class="btn btn-primary">+ Buat Subdomain Baru</a>
-    <a href="/superadmin/tenants.php" class="btn btn-secondary">Lihat Semua Tenant</a>
+    <a href="/superadmin/tenant_create.php" class="btn btn-primary" title="Buat Subdomain Baru" aria-label="Buat Subdomain Baru"><?= sa_btn('plus', 'Buat Subdomain Baru') ?></a>
+    <a href="/superadmin/tenants.php" class="btn btn-secondary" title="Lihat Semua Tenant" aria-label="Lihat Semua Tenant"><?= sa_btn('globe', 'Lihat Semua Tenant') ?></a>
   </div>
 </div>
 
@@ -63,7 +63,7 @@ sa_render_shell_start('dashboard', 'Dashboard', $user);
         <h2>Subdomain Terbaru</h2>
         <p>Daftar sekolah terakhir yang didaftarkan.</p>
       </div>
-      <a href="/superadmin/tenants.php" class="btn btn-secondary btn-sm">Kelola</a>
+      <a href="/superadmin/tenants.php" class="btn btn-secondary btn-sm" title="Kelola" aria-label="Kelola"><?= sa_btn('list', 'Kelola') ?></a>
     </div>
     <?php if (empty($recentTenants)): ?>
       <div class="empty-state">
@@ -91,7 +91,7 @@ sa_render_shell_start('dashboard', 'Dashboard', $user);
                   <?php endif; ?>
                 </td>
                 <td class="mono" style="font-size:12px;"><?= e(format_bytes((int) $t['disk_used_bytes'])) ?></td>
-                <td style="text-align:right;"><a href="/superadmin/tenant_detail.php?id=<?= (int) $t['id'] ?>" class="btn btn-secondary btn-sm">Detail</a></td>
+                <td style="text-align:right;"><a href="/superadmin/tenant_detail.php?id=<?= (int) $t['id'] ?>" class="btn btn-secondary btn-sm" title="Detail" aria-label="Detail"><?= sa_btn('eye', 'Detail') ?></a></td>
               </tr>
             <?php endforeach; ?>
           </tbody>
@@ -106,7 +106,7 @@ sa_render_shell_start('dashboard', 'Dashboard', $user);
         <h2>Aktivitas Terakhir</h2>
         <p>Catatan deploy ZIP, rollback, dan perubahan sistem.</p>
       </div>
-      <a href="/superadmin/logs.php" class="btn btn-secondary btn-sm">Semua Log</a>
+      <a href="/superadmin/logs.php" class="btn btn-secondary btn-sm" title="Semua Log" aria-label="Semua Log"><?= sa_btn('list', 'Semua Log') ?></a>
     </div>
     <?php if (empty($recentLogs)): ?>
       <div class="empty-state"><strong>Belum ada log aktivitas</strong></div>
