@@ -1,0 +1,49 @@
+# Snippet /etc/caddy/Caddyfile untuk Eduvay WebSaaS (VPSIndonesia)
+#
+# PENTING:
+# 1. Pastikan blok global on_demand_tls sudah ada di BAGIAN PALING ATAS /etc/caddy/Caddyfile!
+# 2. Jangan menghapus blok Caddyfile eksisting untuk vps.eduvay.my.id (port 8000)
+#    dan absen-vps.eduvay.my.id (port 8001).
+
+# --- Bagian Global (letakkan di paling atas Caddyfile) ---
+# {
+#     on_demand_tls {
+#         ask http://127.0.0.1:8002/api/check-domain.php
+#     }
+# }
+
+# --- Panel Superadmin Eduvay WebSaaS ---
+panel.eduvay.my.id {
+    encode zstd gzip
+
+    request_body {
+        max_size 60MB
+    }
+
+    # Blokir file sensitif walau ada permintaan langsung
+    @blocked path_regexp blocked (?i)(\.(db|sqlite|sqlite3|db-wal|db-shm|sqlite-wal|sqlite-shm|sql|zip|log|bak|env|htaccess|htpasswd)$|/\.(git|env))
+    respond @blocked 403
+
+    reverse_proxy 127.0.0.1:8002
+}
+
+# --- Wildcard / Custom Domain Tenant (On-Demand TLS) ---
+# Catatan: Caddy hanya menerbitkan SSL bila endpoint `ask` mengembalikan HTTP 200
+# untuk domain tersebut (hanya tenant berstatus `active` dan bukan reserved list).
+https:// {
+    tls {
+        on_demand
+    }
+
+    encode zstd gzip
+
+    # Blokir akses langsung ke database SQLite, backup ZIP, env, log, & file tersembunyi
+    @blocked path_regexp blocked (?i)(\.(db|sqlite|sqlite3|db-wal|db-shm|sqlite-wal|sqlite-shm|sql|zip|log|bak|old|env|htaccess|htpasswd)$|/\.git|/\.env)
+    respond @blocked 403
+
+    # Blokir eksekusi PHP / skrip di dalam folder uploads/ milik sekolah
+    @uploads_php path_regexp uploads_php (?i)/uploads/.*\.(php[0-9]?|phtml|phar|pht|sh|pl|py|cgi)$
+    respond @uploads_php 403
+
+    reverse_proxy 127.0.0.1:8002
+}

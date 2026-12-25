@@ -1,0 +1,22 @@
+[Unit]
+Description=Eduvay WebSaaS FrankenPHP Server (Port 8002)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/websaas
+Environment=WEBSAAS_STORAGE_DIR=/opt/websaas/storage
+Environment=WEBSAAS_BASE_DOMAIN=eduvay.my.id
+Environment=WEBSAAS_PANEL_SUBDOMAIN=panel
+# Jika ingin mengunci endpoint ask juga dengan secret token, aktifkan baris ini:
+# Environment=WEBSAAS_ASK_SECRET=GANTI_DENGAN_STRING_ACAK_PANJANG
+# Mode classic php-server (disarankan agar tenant PHP Native tidak saling membocorkan state global/konstanta)
+ExecStart=/usr/local/bin/frankenphp php-server --listen 127.0.0.1:8002 --root /opt/websaas/public --index router.php
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
