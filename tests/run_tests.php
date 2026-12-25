@@ -110,6 +110,31 @@ try {
     $upPhpRes = deploy_zip_to_tenant($pdo, $tenant, $upPhpZip, 'up_php.zip', 'tester', false, false);
     check('File PHP di uploads/ ditolak', !$upPhpRes['ok'] && str_contains($upPhpRes['message'], 'uploads/'), $upPhpRes['message']);
 
+    // 4b2. Reproduksi bug ZIP hasil webgenrator yang berisi uploads/.htaccess
+    $pdo->prepare("INSERT INTO tenants (slug, school_name, mode, status, quota_mb) VALUES ('webgen1', 'SDN Webgen', 'php_sqlite', 'active', 50)")->execute();
+    $webgenTenant = get_tenant_by_slug($pdo, 'webgen1');
+    $webgenZip = $tmpWork . '/webgen.zip';
+    make_zip($webgenZip, [
+        'index.html' => '<h1>SDN Webgen</h1>',
+        'api/db.php' => '<?php // db',
+        'data/.htaccess' => "Options -Indexes\nRequire all denied\n",
+        'data/index.php' => "<?php http_response_code(403);\n",
+        'data/school.sqlite' => 'SQLITE_DATA',
+        'uploads/.htaccess' => "Options -Indexes\n<FilesMatch \"\\.(php|phtml|phar|sh|cgi)$\">\n    Require all denied\n</FilesMatch>\n",
+        'uploads/gallery/.gitkeep' => '',
+        'uploads/profile/.gitkeep' => '',
+    ]);
+    $webgenRes = deploy_zip_to_tenant($pdo, $webgenTenant, $webgenZip, 'webgen.zip', 'tester', false, false);
+    $webgenSite = tenant_site_dir('webgen1');
+    check('Deploy ZIP hasil webgenrator (uploads/.htaccess) sukses tanpa gagal total', $webgenRes['ok'] && is_file($webgenSite . '/index.html') && is_file($webgenSite . '/uploads/gallery/.gitkeep'), $webgenRes['message']);
+    check('uploads/.htaccess dilewati (tidak ditulis ke disk) & beri warning', $webgenRes['ok'] && !file_exists($webgenSite . '/uploads/.htaccess') && !empty($webgenRes['warnings']) && str_contains(implode(' ', $webgenRes['warnings']), 'uploads/.htaccess'), implode(' | ', $webgenRes['warnings']));
+
+    // 4b3. Pastikan varian berbahaya selain basename .htaccess di uploads/ tetap ditolak
+    $upEvilHtZip = $tmpWork . '/up_evil_ht.zip';
+    make_zip($upEvilHtZip, ['index.php' => 'ok', 'uploads/evil.htaccess' => 'AddType application/x-httpd-php .jpg']);
+    $upEvilHtRes = deploy_zip_to_tenant($pdo, $webgenTenant, $upEvilHtZip, 'up_evil_ht.zip', 'tester', false, false);
+    check('File evil.htaccess di uploads/ tetap ditolak', !$upEvilHtRes['ok'] && str_contains($upEvilHtRes['message'], 'uploads/'), $upEvilHtRes['message']);
+
     // 4c. Deploy v1 dengan 1 folder pembungkus root tunggal
     $v1Zip = $tmpWork . '/v1.zip';
     make_zip($v1Zip, [

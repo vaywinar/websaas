@@ -91,7 +91,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             false
                         );
                         if ($deployRes['ok']) {
-                            set_flash('ok', "Subdomain '{$fqdn}' berhasil dibuat! " . $deployRes['message']);
+                            $msg = "Subdomain '{$fqdn}' berhasil dibuat! " . $deployRes['message'];
+                            if (!empty($deployRes['warnings'])) {
+                                $msg .= ' Catatan: ' . implode(' | ', $deployRes['warnings']);
+                            }
+                            set_flash('ok', $msg);
                         } else {
                             set_flash('warning', "Subdomain '{$fqdn}' dibuat dengan halaman starter, namun deploy ZIP gagal: " . $deployRes['message']);
                         }

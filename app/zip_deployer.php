@@ -171,6 +171,19 @@ function is_allowed_static_file(string $relPath): bool
 }
 
 /**
+ * Apakah path adalah file .htaccess di dalam folder uploads/.
+ */
+function is_htaccess_in_uploads(string $relPath): bool
+{
+    $lower = strtolower(ltrim(str_replace('\\', '/', $relPath), '/'));
+    $segments = explode('/', $lower);
+    if (!in_array('uploads', $segments, true)) {
+        return false;
+    }
+    return end($segments) === '.htaccess';
+}
+
+/**
  * Apakah path berada di dalam folder uploads/ (ekstensi executable selalu ditolak).
  */
 function is_executable_in_uploads(string $relPath): bool
@@ -442,6 +455,14 @@ function deploy_zip_to_tenant(
             $zip->close();
             log_activity($pdo, $tenantId, $slug, $actor, 'upload_zip_blocked', 'error', "Mode static menolak file tidak diizinkan: '{$rel}'.", $origFilename);
             return ['ok' => false, 'message' => "Mode HTML Statis tidak mengizinkan file '{$rel}'. Ubah mode tenant ke 'PHP Native + SQLite' jika proyek membutuhkan PHP.", 'file_count' => 0, 'skipped_count' => 0, 'total_bytes' => 0, 'backup_file' => '', 'warnings' => []];
+        }
+
+        // Lewati file .htaccess di dalam uploads/ (umumnya dibuat otomatis oleh generator Web untuk Apache;
+        // di Eduvay WebSaaS proteksi uploads/ sudah ditangani Caddy & tenant_router.php, dan tidak
+        // mengekstraknya ke disk mencegah penyalahgunaan directive Apache).
+        if ($mode === 'php_sqlite' && is_htaccess_in_uploads($rel)) {
+            $warnings[] = "File '{$rel}' dilewati (proteksi folder uploads/ sudah ditangani otomatis oleh server).";
+            continue;
         }
 
         // Aturan mode php_sqlite: jangan pernah menaruh file executable di folder uploads/
