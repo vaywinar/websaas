@@ -66,7 +66,7 @@ function sa_render_head(string $title): void
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{$safeTitle} — {$appName}</title>
-  <link rel="stylesheet" href="/assets/app.css?v=4">
+  <link rel="stylesheet" href="/assets/app.css?v=5">
   <script defer src="/assets/app.js?v=2"></script>
 </head>
 <body>
@@ -107,13 +107,13 @@ function sa_render_shell_start(string $activeMenu, string $pageTitle, array $use
     foreach (['dashboard', 'tenants', 'add_tenant'] as $key) {
         $m = $menus[$key];
         $cls = $activeMenu === $key ? ' class="active"' : '';
-        echo '    <a href="' . $m['href'] . '"' . $cls . '><span class="nav-icon">' . sa_icon($m['icon']) . '</span><span>' . e($m['label']) . '</span></a>';
+        echo '    <a href="' . $m['href'] . '"' . $cls . ' title="' . e($m['label']) . '" aria-label="' . e($m['label']) . '"><span class="nav-icon">' . sa_icon($m['icon']) . '</span><span>' . e($m['label']) . '</span></a>';
     }
     echo '    <div class="nav-label">Operasional &amp; Sistem</div>';
     foreach (['reserved', 'logs', 'admins', 'settings', 'account'] as $key) {
         $m = $menus[$key];
         $cls = $activeMenu === $key ? ' class="active"' : '';
-        echo '    <a href="' . $m['href'] . '"' . $cls . '><span class="nav-icon">' . sa_icon($m['icon']) . '</span><span>' . e($m['label']) . '</span></a>';
+        echo '    <a href="' . $m['href'] . '"' . $cls . ' title="' . e($m['label']) . '" aria-label="' . e($m['label']) . '"><span class="nav-icon">' . sa_icon($m['icon']) . '</span><span>' . e($m['label']) . '</span></a>';
     }
     echo '  </nav>';
     echo '  <div class="sidebar-footer">';
@@ -125,7 +125,7 @@ function sa_render_shell_start(string $activeMenu, string $pageTitle, array $use
     echo '<div class="main-area">';
     echo '  <header class="topbar">';
     echo '    <div style="display:flex;align-items:center;gap:8px;min-width:0;">';
-    echo '      <button type="button" class="btn btn-secondary btn-icon mobile-toggle" id="mobileMenuBtn" aria-label="Tampilkan atau sembunyikan sidebar" title="Tampilkan / Sembunyikan Sidebar">' . sa_icon('menu') . '</button>';
+    echo '      <button type="button" class="btn btn-secondary btn-icon mobile-toggle" id="mobileMenuBtn" aria-label="Ciutkan atau lebarkan sidebar" title="Ciutkan / Lebarkan Sidebar">' . sa_icon('menu') . '</button>';
     echo '      <h2 class="topbar-title">' . $safeTitle . '</h2>';
     echo '    </div>';
     echo '    <div class="topbar-actions">';

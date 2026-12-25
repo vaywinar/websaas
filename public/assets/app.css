@@ -24,6 +24,7 @@
   --ok: #047857;
   --ok-border: #059669;
   --sidebar-w: 244px;
+  --sidebar-collapsed-w: 64px;
   --radius-md: 8px;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -97,10 +98,42 @@ code {
   height: 100vh;
   height: 100dvh;
   z-index: 40;
-  transition: transform 0.2s ease;
+  transition: width 0.2s ease, transform 0.2s ease;
 }
 html.sidebar-collapsed .sidebar {
-  transform: translateX(-100%);
+  width: var(--sidebar-collapsed-w);
+}
+html.sidebar-collapsed .brand {
+  padding: 16px 0;
+  justify-content: center;
+}
+html.sidebar-collapsed .brand > div:last-child,
+html.sidebar-collapsed .nav-label,
+html.sidebar-collapsed .nav a > span:last-child,
+html.sidebar-collapsed .user-chip,
+html.sidebar-collapsed .sidebar-footer .btn-lbl {
+  display: none;
+}
+html.sidebar-collapsed .nav {
+  padding: 12px 8px;
+  align-items: center;
+}
+html.sidebar-collapsed .nav a {
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+}
+html.sidebar-collapsed .sidebar-footer {
+  padding: 12px 8px;
+  justify-content: center;
+}
+html.sidebar-collapsed .sidebar-footer .btn {
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  gap: 0;
 }
 .brand {
   padding: 16px 18px;
@@ -173,7 +206,7 @@ html.sidebar-collapsed .sidebar {
   transition: margin-left 0.2s ease;
 }
 html.sidebar-collapsed .main-area {
-  margin-left: 0;
+  margin-left: var(--sidebar-collapsed-w);
 }
 .topbar {
   position: sticky;
@@ -519,13 +552,16 @@ input[type="file"] {
 /* Mobile Drawer */
 @media (max-width: 760px) {
   .sidebar {
+    width: var(--sidebar-w);
     left: 0;
     transform: translateX(-100%);
     z-index: 50;
   }
+  html.sidebar-collapsed .sidebar { width: var(--sidebar-w); }
   .sidebar.open { transform: translateX(0); }
   html.sidebar-collapsed .sidebar.open { transform: translateX(0); }
   .main-area { margin-left: 0; }
+  html.sidebar-collapsed .main-area { margin-left: 0; }
   .form-grid { grid-template-columns: 1fr; }
   .kv { grid-template-columns: 1fr; gap: 2px; }
   .kv dt { margin-top: 8px; }
