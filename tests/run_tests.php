@@ -14,6 +14,7 @@ putenv('WEBSAAS_BASE_DOMAIN=eduvay.my.id');
 putenv('WEBSAAS_PANEL_SUBDOMAIN=panel');
 
 require_once __DIR__ . '/../app/zip_deployer.php';
+require_once __DIR__ . '/../app/file_editor.php';
 require_once __DIR__ . '/../app/tenant_router.php';
 require_once __DIR__ . '/../app/auth.php';
 
@@ -186,6 +187,37 @@ try {
     $winSite = tenant_site_dir('winwrap');
     check('ZIP dgn entry folder root (Windows) otomatis dikupas ke site/index.html', $winRes['ok'] && str_contains((string) @file_get_contents($winSite . '/index.html'), 'WEB SEKOLAH ASLI'), $winRes['message']);
     check('Tidak menyisakan subfolder kosong site/web sekolah/', !is_dir($winSite . '/web sekolah'));
+
+    // 4i. Editor File Cepat (CRUD + Keamanan)
+    $edCreateJs = editor_save_file($pdo, $winTenant, 'js/app.js', 'console.log("ok");', 'tester', true);
+    check('Editor buat file JS baru (js/app.js)', $edCreateJs['ok'], $edCreateJs['message']);
+
+    $edReadJs = editor_read_file($tenant, 'data/school.sqlite');
+    check('Editor tolak baca file .sqlite', !$edReadJs['ok']);
+
+    $edReadWinJs = editor_read_file($winTenant, 'js/app.js');
+    check('Editor baca isi file JS', $edReadWinJs['ok'] && $edReadWinJs['content'] === 'console.log("ok");');
+
+    $edUpdateJs = editor_save_file($pdo, $winTenant, 'js/app.js', 'console.log("updated");', 'tester', false);
+    check('Editor simpan perubahan JS', $edUpdateJs['ok'] && @file_get_contents($winSite . '/js/app.js') === 'console.log("updated");');
+
+    $edBadJson = editor_save_file($pdo, $winTenant, 'data/bad.json', '{broken json', 'tester', true);
+    check('Editor beri warning jika sintaks JSON tidak valid', $edBadJson['ok'] && $edBadJson['warning'] !== '', $edBadJson['warning']);
+
+    $edTraversal = editor_read_file($winTenant, '../../master.sqlite');
+    check('Editor tolak path traversal (../../master.sqlite)', !$edTraversal['ok']);
+
+    $edStaticPhp = editor_save_file($pdo, $staticTenant, 'evil.php', '<?php echo 1;', 'tester', true);
+    check('Editor mode static tolak file .php', !$edStaticPhp['ok']);
+
+    $edUploadsPhp = editor_save_file($pdo, $winTenant, 'uploads/shell.php', '<?php echo 1;', 'tester', true);
+    check('Editor tolak file .php di uploads/', !$edUploadsPhp['ok']);
+
+    $edDelDb = editor_delete_file($pdo, $tenant, 'data/school.sqlite', 'tester');
+    check('Editor tolak hapus file .sqlite', !$edDelDb['ok']);
+
+    $edDelJs = editor_delete_file($pdo, $winTenant, 'js/app.js', 'tester');
+    check('Editor hapus file JS', $edDelJs['ok'] && !is_file($winSite . '/js/app.js'));
 
     // 5. HTTP End-to-End Test dengan PHP built-in server
     $port = 18082;

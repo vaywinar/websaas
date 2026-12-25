@@ -199,6 +199,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
     </p>
   </div>
   <div class="actions-inline">
+    <a href="/superadmin/tenant_files.php?id=<?= $tenantId ?>" class="btn btn-secondary">Editor File Cepat</a>
     <a href="<?= e($previewUrl) ?>" target="_blank" rel="noopener" class="btn btn-secondary">Buka Website ↗</a>
     <form method="POST" style="margin:0;">
       <?= csrf_field() ?>
