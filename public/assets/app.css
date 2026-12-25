@@ -8,6 +8,12 @@
   --accent: #0f766e;
   --accent-hover: #115e59;
   --accent-ring: rgba(15, 118, 110, 0.25);
+  --btn-primary-bg: rgba(15, 118, 110, 0.10);
+  --btn-primary-bg-hover: rgba(15, 118, 110, 0.18);
+  --btn-secondary-bg: rgba(100, 116, 139, 0.08);
+  --btn-secondary-bg-hover: rgba(100, 116, 139, 0.15);
+  --btn-danger-bg: rgba(185, 28, 28, 0.09);
+  --btn-danger-bg-hover: rgba(185, 28, 28, 0.17);
   --danger: #b91c1c;
   --danger-border: #dc2626;
   --danger-ring: rgba(185, 28, 28, 0.22);
@@ -32,6 +38,12 @@
   --accent: #2dd4bf;
   --accent-hover: #5eead4;
   --accent-ring: rgba(45, 212, 191, 0.28);
+  --btn-primary-bg: rgba(45, 212, 191, 0.12);
+  --btn-primary-bg-hover: rgba(45, 212, 191, 0.22);
+  --btn-secondary-bg: rgba(148, 163, 184, 0.10);
+  --btn-secondary-bg-hover: rgba(148, 163, 184, 0.18);
+  --btn-danger-bg: rgba(248, 113, 113, 0.12);
+  --btn-danger-bg-hover: rgba(248, 113, 113, 0.20);
   --danger: #f87171;
   --danger-border: #ef4444;
   --danger-ring: rgba(248, 113, 113, 0.26);
@@ -308,33 +320,33 @@ table.data-table tbody tr.row-active td { border-left: 2px solid var(--accent); 
 .btn-lbl { display: inline; }
 
 .btn-primary {
-  background: transparent;
+  background: var(--btn-primary-bg);
   border-color: var(--accent);
   color: var(--accent);
 }
 .btn-primary:hover {
-  background: transparent;
+  background: var(--btn-primary-bg-hover);
   border-color: var(--accent-hover);
   color: var(--accent-hover);
   box-shadow: 0 0 0 2px var(--accent-ring);
 }
 .btn-secondary {
-  background: transparent;
+  background: var(--btn-secondary-bg);
   border-color: var(--border-strong);
   color: var(--text);
 }
 .btn-secondary:hover {
-  background: transparent;
+  background: var(--btn-secondary-bg-hover);
   border-color: var(--accent);
   color: var(--accent);
 }
 .btn-danger {
-  background: transparent;
+  background: var(--btn-danger-bg);
   border-color: var(--danger-border);
   color: var(--danger);
 }
 .btn-danger:hover {
-  background: transparent;
+  background: var(--btn-danger-bg-hover);
   border-color: var(--danger);
   box-shadow: 0 0 0 2px var(--danger-ring);
 }
