@@ -60,7 +60,6 @@ html, body {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow-x: hidden;
 }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -85,13 +84,23 @@ code {
 .sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
-  background: transparent;
+  background: var(--surface-overlay);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  bottom: 0;
   height: 100vh;
+  height: 100dvh;
+  z-index: 40;
+  transition: transform 0.2s ease;
+}
+html.sidebar-collapsed .sidebar {
+  transform: translateX(-100%);
 }
 .brand {
   padding: 16px 18px;
@@ -155,9 +164,24 @@ code {
 .user-chip strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-chip span { color: var(--text-muted); font-size: 11px; }
 
-.main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--sidebar-w);
+  transition: margin-left 0.2s ease;
+}
+html.sidebar-collapsed .main-area {
+  margin-left: 0;
+}
 .topbar {
-  background: transparent;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface-overlay);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
   padding: 12px clamp(14px, 3vw, 28px);
   display: flex;
@@ -174,7 +198,7 @@ code {
   text-overflow: ellipsis;
 }
 .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.mobile-toggle { display: none; }
+.mobile-toggle { display: inline-flex; }
 
 .content {
   padding: clamp(14px, 2.5vw, 24px) clamp(12px, 3vw, 28px) 44px;
@@ -495,18 +519,13 @@ input[type="file"] {
 /* Mobile Drawer */
 @media (max-width: 760px) {
   .sidebar {
-    position: fixed;
-    left: -100%;
-    top: 0;
+    left: 0;
+    transform: translateX(-100%);
     z-index: 50;
-    height: 100dvh;
-    background: var(--surface-overlay);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: left 0.2s ease;
   }
-  .sidebar.open { left: 0; }
-  .mobile-toggle { display: inline-flex; }
+  .sidebar.open { transform: translateX(0); }
+  html.sidebar-collapsed .sidebar.open { transform: translateX(0); }
+  .main-area { margin-left: 0; }
   .form-grid { grid-template-columns: 1fr; }
   .kv { grid-template-columns: 1fr; gap: 2px; }
   .kv dt { margin-top: 8px; }

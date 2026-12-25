@@ -66,8 +66,8 @@ function sa_render_head(string $title): void
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{$safeTitle} — {$appName}</title>
-  <link rel="stylesheet" href="/assets/app.css?v=3">
-  <script defer src="/assets/app.js"></script>
+  <link rel="stylesheet" href="/assets/app.css?v=4">
+  <script defer src="/assets/app.js?v=2"></script>
 </head>
 <body>
 HTML;
@@ -125,7 +125,7 @@ function sa_render_shell_start(string $activeMenu, string $pageTitle, array $use
     echo '<div class="main-area">';
     echo '  <header class="topbar">';
     echo '    <div style="display:flex;align-items:center;gap:8px;min-width:0;">';
-    echo '      <button type="button" class="btn btn-secondary btn-icon mobile-toggle" id="mobileMenuBtn" aria-label="Buka Menu" title="Menu">' . sa_icon('menu') . '</button>';
+    echo '      <button type="button" class="btn btn-secondary btn-icon mobile-toggle" id="mobileMenuBtn" aria-label="Tampilkan atau sembunyikan sidebar" title="Tampilkan / Sembunyikan Sidebar">' . sa_icon('menu') . '</button>';
     echo '      <h2 class="topbar-title">' . $safeTitle . '</h2>';
     echo '    </div>';
     echo '    <div class="topbar-actions">';

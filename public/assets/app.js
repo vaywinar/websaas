@@ -1,6 +1,11 @@
 (function () {
   const storageKey = 'websaas_theme';
+  const sidebarKey = 'websaas_sidebar_collapsed';
   const root = document.documentElement;
+
+  if (localStorage.getItem(sidebarKey) === '1' && window.innerWidth > 760) {
+    root.classList.add('sidebar-collapsed');
+  }
 
   function applyTheme(theme) {
     if (theme === 'dark') {
@@ -38,10 +43,15 @@
     const sidebar = document.getElementById('sidebar');
     if (menuBtn && sidebar) {
       menuBtn.addEventListener('click', function () {
-        sidebar.classList.toggle('open');
+        if (window.innerWidth <= 760) {
+          sidebar.classList.toggle('open');
+        } else {
+          const collapsed = root.classList.toggle('sidebar-collapsed');
+          localStorage.setItem(sidebarKey, collapsed ? '1' : '0');
+        }
       });
       document.addEventListener('click', function (ev) {
-        if (sidebar.classList.contains('open') && !sidebar.contains(ev.target) && !menuBtn.contains(ev.target)) {
+        if (window.innerWidth <= 760 && sidebar.classList.contains('open') && !sidebar.contains(ev.target) && !menuBtn.contains(ev.target)) {
           sidebar.classList.remove('open');
         }
       });
