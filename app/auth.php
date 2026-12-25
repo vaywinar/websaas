@@ -64,8 +64,10 @@ function require_superadmin(): array
         redirect_to('/superadmin/login.php');
     }
 
-    // Jika akun masih memakai password awal, paksa ganti password kecuali sudah di halaman profile/logout
-    $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    // Jika akun masih memakai password awal, paksa ganti password kecuali sudah di halaman profile/logout.
+    // Gunakan REQUEST_URI (bukan SCRIPT_NAME) karena di FrankenPHP rewrite * /router.php membuat SCRIPT_NAME selalu '/router.php'.
+    $reqPath = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '');
+    $script = basename($reqPath !== '' ? $reqPath : (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
     if ($user['must_change_password'] && !in_array($script, ['account.php', 'logout.php'], true)) {
         set_flash('warning', 'Demi keamanan, silakan ganti password awal Anda terlebih dahulu.');
         redirect_to('/superadmin/account.php');

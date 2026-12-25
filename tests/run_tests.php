@@ -298,6 +298,66 @@ try {
 
         $r13 = $httpGetHdr('/superadmin/login.php', ['Cookie: WEBSAAS_LOCAL_TENANT=statis1']);
         check('HTTP lokal /superadmin/login.php tetap 200 walau ada cookie tenant', $r13['code'] === 200 && str_contains($r13['body'], 'csrf_token'), "code={$r13['code']}");
+
+        // 5c. Reproduksi bug redirect loop account.php di FrankenPHP (SCRIPT_NAME = /router.php)
+        // Gunakan curl POST login nyata + akses /superadmin/account.php & /superadmin/index.php lewat helper script
+        $reproFile = $tmpWork . '/repro_auth.php';
+        file_put_contents($reproFile, <<<'PHP'
+<?php
+putenv('WEBSAAS_STORAGE_DIR=' . $argv[1]);
+require $argv[2] . '/app/auth.php';
+$_SERVER['SCRIPT_NAME'] = '/router.php';
+$_SERVER['REQUEST_URI'] = $argv[3];
+start_superadmin_session();
+$_SESSION['sa_id'] = 1;
+$_SESSION['sa_username'] = 'superadmin';
+$_SESSION['sa_full_name'] = 'Super Administrator';
+$_SESSION['sa_must_change_password'] = true;
+$_SESSION['sa_last_activity'] = time();
+$user = require_superadmin();
+echo 'OK_ALLOWED:' . $user['username'];
+PHP);
+        // Cek apakah redirect_to() dipanggil via shutdown/output? headers_list() kosong di CLI,
+        // jadi jalankan langsung lewat fungsi helper current_request_script_name() atau cek melalui PHP built-in server!
+        // Di sini kita uji langsung menggunakan HTTP cookie login asli ke built-in server:
+        $reproAcc = $reproOut = '';
+        $cookieJar = $tmpWork . '/cj.txt';
+        $loginPage = $httpGetHdr('/superadmin/login.php');
+        preg_match('/name="csrf_token"\s+value="([^"]+)"/', $loginPage['body'], $cm);
+        $csrfVal = $cm[1] ?? '';
+        $sessCookie = '';
+        if (preg_match('/Set-Cookie:\s*(WEBSAAS_SESS=[^;\r\n]+)/i', $loginPage['headers'], $sm)) {
+            $sessCookie = $sm[1];
+        }
+        $postBody = http_build_query(['csrf_token' => $csrfVal, 'username' => 'superadmin', 'password' => 'EduvayAdmin#2026']);
+        $postCtx = stream_context_create(['http' => [
+            'method' => 'POST',
+            'ignore_errors' => true,
+            'follow_location' => 0,
+            'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$sessCookie}\r\n",
+            'content' => $postBody,
+        ]]);
+        @file_get_contents("http://127.0.0.1:{$port}/superadmin/login.php", false, $postCtx);
+        foreach (($http_response_header ?? []) as $rh) {
+            if (preg_match('/^Set-Cookie:\s*(WEBSAAS_SESS=[^;\r\n]+)/i', $rh, $sm2)) {
+                $sessCookie = $sm2[1];
+            }
+        }
+        // Cek akses /superadmin/account.php & /superadmin/index.php dengan sesi must_change_password=true
+        $accCheck = $httpGetHdr('/superadmin/account.php', ["Cookie: {$sessCookie}"]);
+        check('HTTP /superadmin/account.php (must_change_password=true) -> 200 tanpa redirect loop', $accCheck['code'] === 200 && str_contains($accCheck['body'], 'new_password'), "code={$accCheck['code']}");
+        $idxCtx = stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0, 'header' => "Cookie: {$sessCookie}\r\n"]]);
+        @file_get_contents("http://127.0.0.1:{$port}/superadmin/index.php", false, $idxCtx);
+        $idxCode = 0;
+        $idxLoc = '';
+        foreach (($http_response_header ?? []) as $rh) {
+            if (preg_match('/\s(\d{3})\s/', $rh, $im)) { $idxCode = (int) $im[1]; }
+            if (stripos($rh, 'Location:') === 0) { $idxLoc = trim(substr($rh, 9)); }
+        }
+        check('HTTP /superadmin/index.php (must_change_password=true) -> 302 ke account.php', $idxCode === 302 && str_contains($idxLoc, '/superadmin/account.php'), "code={$idxCode} loc={$idxLoc}");
+        // Uji langsung helper script name simulasi FrankenPHP (SCRIPT_NAME=/router.php)
+        $simOut = trim((string) shell_exec(sprintf('%s %s %s %s %s', escapeshellarg(PHP_BINARY), escapeshellarg($reproFile), escapeshellarg($testStorage), escapeshellarg(WEBSAAS_ROOT), escapeshellarg('/superadmin/account.php'))));
+        check('Simulasi FrankenPHP (SCRIPT_NAME=/router.php) pada /superadmin/account.php lolos', $simOut === 'OK_ALLOWED:superadmin', "got={$simOut}");
     } finally {
         if (is_resource($proc)) {
             proc_terminate($proc);
