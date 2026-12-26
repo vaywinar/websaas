@@ -153,7 +153,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect_to('/superadmin/tenant_detail.php?id=' . $tenantId);
         }
         $baseDir = tenant_base_dir($slug);
-        rrmdir_safe($baseDir);
+        if (!rrmdir_safe($baseDir) || file_exists($baseDir)) {
+            log_activity($pdo, $tenantId, $slug, $user['username'], 'tenant_delete_failed', 'error', "Gagal menghapus seluruh direktori '{$baseDir}'. Data database dipertahankan.");
+            set_flash('error', "Gagal menghapus seluruh file milik '{$slug}.{$baseDomain}'. Periksa izin folder storage/tenants/{$slug} di server; data subdomain belum dihapus dari database.");
+            redirect_to('/superadmin/tenant_detail.php?id=' . $tenantId);
+        }
         log_activity($pdo, null, $slug, $user['username'], 'tenant_deleted', 'info', "Subdomain '{$slug}' ({$tenant['school_name']}) dan seluruh datanya dihapus permanen.");
         $pdo->prepare('DELETE FROM tenants WHERE id = ?')->execute([$tenantId]);
         set_flash('ok', "Subdomain '{$slug}.{$baseDomain}' berhasil dihapus permanen.");
@@ -434,7 +438,7 @@ sa_render_shell_start('tenants', $tenant['school_name'], $user);
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="delete_tenant">
       <input type="text" name="confirm_slug" placeholder="Ketik '<?= e($slug) ?>' untuk konfirmasi" class="mono" style="max-width:300px;" required>
-      <button type="submit" class="btn btn-danger" title="Hapus Permanen" aria-label="Hapus Permanen" data-confirm="PERINGATAN: seluruh data dan backup subdomain ini akan dihapus permanen. Lanjutkan?"><?= sa_btn('trash', 'Hapus Permanen') ?></button>
+      <button type="submit" class="btn btn-danger" title="Hapus Permanen" aria-label="Hapus Permanen"><?= sa_btn('trash', 'Hapus Permanen') ?></button>
     </form>
   </div>
 </section>

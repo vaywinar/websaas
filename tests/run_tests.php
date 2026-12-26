@@ -71,7 +71,7 @@ try {
     $journalMode = strtolower((string) $pdo->query('PRAGMA journal_mode')->fetchColumn());
     check('SQLite journal_mode = wal', $journalMode === 'wal', "got: {$journalMode}");
     check('Reserved: edu', is_slug_reserved($pdo, 'edu'));
-    check('Reserved: emodul', is_slug_reserved($pdo, 'emodul'));
+    check('Not reserved: emodul', !is_slug_reserved($pdo, 'emodul'));
     check('Reserved: www', is_slug_reserved($pdo, 'www'));
     check('Reserved: vps', is_slug_reserved($pdo, 'vps'));
     check('Reserved: absen-vps', is_slug_reserved($pdo, 'absen-vps'));
@@ -383,6 +383,140 @@ PHP);
         // Uji langsung helper script name simulasi FrankenPHP (SCRIPT_NAME=/router.php)
         $simOut = trim((string) shell_exec(sprintf('%s %s %s %s %s', escapeshellarg(PHP_BINARY), escapeshellarg($reproFile), escapeshellarg($testStorage), escapeshellarg(WEBSAAS_ROOT), escapeshellarg('/superadmin/account.php'))));
         check('Simulasi FrankenPHP (SCRIPT_NAME=/router.php) pada /superadmin/account.php lolos', $simOut === 'OK_ALLOWED:superadmin', "got={$simOut}");
+
+        // 5d. Uji read-only reserved.php & info retensi logs.php (pakai akun admin aktif tanpa must_change_password)
+        $roPass = 'ReadOnlyTest#2026';
+        $pdo->prepare('INSERT INTO superadmins (username, password_hash, full_name, is_active, must_change_password) VALUES (?, ?, ?, 1, 0)')
+            ->execute(['tester_ro', password_hash($roPass, PASSWORD_DEFAULT), 'Tester ReadOnly']);
+        $pdo->prepare('INSERT OR REPLACE INTO reserved_subdomains (slug, reason) VALUES (?, ?)')
+            ->execute(['khusus-uji', 'Subdomain kustom uji']);
+
+        $loginPage2 = $httpGetHdr('/superadmin/login.php');
+        preg_match('/name="csrf_token"\s+value="([^"]+)"/', $loginPage2['body'], $cm2);
+        $csrf2 = $cm2[1] ?? '';
+        $sess2 = '';
+        if (preg_match('/Set-Cookie:\s*(WEBSAAS_SESS=[^;\r\n]+)/i', $loginPage2['headers'], $sm3)) {
+            $sess2 = $sm3[1];
+        }
+        $postLogin2 = stream_context_create(['http' => [
+            'method' => 'POST',
+            'ignore_errors' => true,
+            'follow_location' => 0,
+            'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$sess2}\r\n",
+            'content' => http_build_query(['csrf_token' => $csrf2, 'username' => 'tester_ro', 'password' => $roPass]),
+        ]]);
+        @file_get_contents("http://127.0.0.1:{$port}/superadmin/login.php", false, $postLogin2);
+        foreach (($http_response_header ?? []) as $rh) {
+            if (preg_match('/^Set-Cookie:\s*(WEBSAAS_SESS=[^;\r\n]+)/i', $rh, $sm4)) {
+                $sess2 = $sm4[1];
+            }
+        }
+
+        // Ambil CSRF aktif setelah login
+        $idxPage2 = $httpGetHdr('/superadmin/index.php', ["Cookie: {$sess2}"]);
+        preg_match('/name="csrf_token"\s+value="([^"]+)"/', $idxPage2['body'], $cm3);
+        $csrfActive = $cm3[1] ?? '';
+
+        $resPage = $httpGetHdr('/superadmin/reserved.php', ["Cookie: {$sess2}"]);
+        check('HTTP /superadmin/reserved.php -> 200 read-only tanpa form add/delete', $resPage['code'] === 200
+            && !str_contains($resPage['body'], 'value="add"')
+            && !str_contains($resPage['body'], 'value="delete"')
+            && str_contains($resPage['body'], 'Bawaan Sistem')
+            && str_contains($resPage['body'], 'Kustom')
+            && str_contains($resPage['body'], 'khusus-uji'),
+            "code={$resPage['code']}"
+        );
+
+        $resPostDelCtx = stream_context_create(['http' => [
+            'method' => 'POST',
+            'ignore_errors' => true,
+            'follow_location' => 0,
+            'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$sess2}\r\n",
+            'content' => http_build_query(['csrf_token' => $csrfActive, 'action' => 'delete', 'slug' => 'khusus-uji']),
+        ]]);
+        @file_get_contents("http://127.0.0.1:{$port}/superadmin/reserved.php", false, $resPostDelCtx);
+        $delCode = 0;
+        foreach (($http_response_header ?? []) as $rh) {
+            if (preg_match('/\s(\d{3})\s/', $rh, $dm)) { $delCode = (int) $dm[1]; }
+        }
+        $stillExists = (bool) $pdo->query("SELECT 1 FROM reserved_subdomains WHERE slug = 'khusus-uji'")->fetchColumn();
+        check('POST delete /superadmin/reserved.php -> 405 & data tetap utuh', $delCode === 405 && $stillExists, "code={$delCode} exists=" . ($stillExists ? '1' : '0'));
+
+        $resPostAddCtx = stream_context_create(['http' => [
+            'method' => 'POST',
+            'ignore_errors' => true,
+            'follow_location' => 0,
+            'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$sess2}\r\n",
+            'content' => http_build_query(['csrf_token' => $csrfActive, 'action' => 'add', 'slug' => 'baru-terlarang', 'reason' => 'uji']),
+        ]]);
+        @file_get_contents("http://127.0.0.1:{$port}/superadmin/reserved.php", false, $resPostAddCtx);
+        $addCode = 0;
+        foreach (($http_response_header ?? []) as $rh) {
+            if (preg_match('/\s(\d{3})\s/', $rh, $am)) { $addCode = (int) $am[1]; }
+        }
+        $notAdded = !(bool) $pdo->query("SELECT 1 FROM reserved_subdomains WHERE slug = 'baru-terlarang'")->fetchColumn();
+        check('POST add /superadmin/reserved.php -> 405 & tidak menambah baris', $addCode === 405 && $notAdded, "code={$addCode} notAdded=" . ($notAdded ? '1' : '0'));
+
+        $logsPage = $httpGetHdr('/superadmin/logs.php', ["Cookie: {$sess2}"]);
+        check('HTTP /superadmin/logs.php tampilkan total log & retensi tanpa tombol hapus', $logsPage['code'] === 200
+            && str_contains($logsPage['body'], '90 hari')
+            && str_contains($logsPage['body'], '5.000')
+            && !str_contains($logsPage['body'], 'value="delete"'),
+            "code={$logsPage['code']}"
+        );
+
+        // 5f. Uji hapus permanen tenant (hapus site/, backups/, dotfiles, dan record DB; log audit tetap tersimpan)
+        $pdo->prepare("INSERT INTO tenants (slug, school_name, mode, status, quota_mb) VALUES ('hapus-uji', 'Sekolah Hapus Uji', 'static', 'active', 50)")->execute();
+        $delTenant = get_tenant_by_slug($pdo, 'hapus-uji');
+        $delId = (int) $delTenant['id'];
+        $delBase = tenant_base_dir('hapus-uji');
+        mkdir($delBase . '/site/uploads', 0750, true);
+        mkdir($delBase . '/backups', 0750, true);
+        file_put_contents($delBase . '/site/index.html', '<h1>Hapus</h1>');
+        file_put_contents($delBase . '/site/.env', 'SECRET=1');
+        file_put_contents($delBase . '/site/uploads/foto.jpg', 'IMG');
+        file_put_contents($delBase . '/backups/bak.zip', 'ZIP');
+
+        $delTenantCtx = stream_context_create(['http' => [
+            'method' => 'POST',
+            'ignore_errors' => true,
+            'follow_location' => 0,
+            'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$sess2}\r\n",
+            'content' => http_build_query(['csrf_token' => $csrfActive, 'action' => 'delete_tenant', 'confirm_slug' => 'hapus-uji']),
+        ]]);
+        @file_get_contents("http://127.0.0.1:{$port}/superadmin/tenant_detail.php?id={$delId}", false, $delTenantCtx);
+        $delTenantGone = (get_tenant_by_id($pdo, $delId) === null);
+        $delDirGone = !file_exists($delBase);
+        $delLogExists = (int) $pdo->query("SELECT COUNT(*) FROM deploy_logs WHERE tenant_slug = 'hapus-uji' AND action = 'tenant_deleted'")->fetchColumn();
+        check('Hapus permanen tenant hapus seluruh file & record DB (log audit tetap ada)', $delTenantGone && $delDirGone && $delLogExists === 1, "rowGone=" . ($delTenantGone ? '1' : '0') . " dirGone=" . ($delDirGone ? '1' : '0') . " log={$delLogExists}");
+
+        // 5e. Uji auto-prune deploy_logs (umur > 90 hari & batas baris)
+        $hasPruneFn = function_exists('prune_deploy_logs');
+        check('Fungsi prune_deploy_logs() tersedia', $hasPruneFn);
+        if ($hasPruneFn) {
+            $oldUtc = gmdate('Y-m-d H:i:s', time() - (95 * 86400));
+            $freshUtc = gmdate('Y-m-d H:i:s', time() - (2 * 86400));
+            $pdo->prepare("INSERT INTO deploy_logs (tenant_slug, actor_username, action, status, message, ip_address, created_at) VALUES ('', 'tester', 'old_log', 'info', 'log lama', '127.0.0.1', ?)")
+                ->execute([$oldUtc]);
+            $pdo->prepare("INSERT INTO deploy_logs (tenant_slug, actor_username, action, status, message, ip_address, created_at) VALUES ('', 'tester', 'fresh_log', 'info', 'log baru', '127.0.0.1', ?)")
+                ->execute([$freshUtc]);
+            // Trigger otomatis lewat log_activity() untuk menguji prune umur 90 hari
+            log_activity($pdo, null, '', 'tester', 'trigger_prune', 'info', 'memicu auto-prune');
+            $oldCount = (int) $pdo->query("SELECT COUNT(*) FROM deploy_logs WHERE action = 'old_log'")->fetchColumn();
+            $freshCount = (int) $pdo->query("SELECT COUNT(*) FROM deploy_logs WHERE action = 'fresh_log'")->fetchColumn();
+            check('Auto-prune via log_activity() hapus log > 90 hari & pertahankan log baru', $oldCount === 0 && $freshCount === 1, "old={$oldCount} fresh={$freshCount}");
+
+            // Uji batas baris maksimal dengan argumen kecil
+            for ($i = 1; $i <= 6; $i++) {
+                $pdo->prepare("INSERT INTO deploy_logs (tenant_slug, actor_username, action, status, message, ip_address) VALUES ('', 'tester', ?, 'info', 'uji batas baris', '127.0.0.1')")
+                    ->execute(['cap_' . $i]);
+            }
+            $deletedByCap = prune_deploy_logs($pdo, 90, 5);
+            $remainTotal = (int) $pdo->query('SELECT COUNT(*) FROM deploy_logs')->fetchColumn();
+            $hasLatest = (int) $pdo->query("SELECT COUNT(*) FROM deploy_logs WHERE action = 'cap_6'")->fetchColumn();
+            $hasOldCap = (int) $pdo->query("SELECT COUNT(*) FROM deploy_logs WHERE action = 'cap_1'")->fetchColumn();
+            check('prune_deploy_logs() memotong hingga maks baris terbaru', $deletedByCap > 0 && $remainTotal === 5 && $hasLatest === 1 && $hasOldCap === 0, "deleted={$deletedByCap} remain={$remainTotal} latest={$hasLatest} oldCap={$hasOldCap}");
+        }
     } finally {
         if (is_resource($proc)) {
             proc_terminate($proc);

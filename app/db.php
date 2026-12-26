@@ -120,6 +120,7 @@ function ensure_master_schema(PDO $pdo): void
         CREATE INDEX IF NOT EXISTS idx_tenants_status ON tenants(status);
         CREATE INDEX IF NOT EXISTS idx_tenants_custom_domain ON tenants(custom_domain);
         CREATE INDEX IF NOT EXISTS idx_deploy_logs_tenant ON deploy_logs(tenant_id, created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_deploy_logs_created_at ON deploy_logs(created_at);
         CREATE INDEX IF NOT EXISTS idx_login_attempts_lookup ON login_attempts(ip_address, username, attempted_at);
     ");
 
@@ -128,7 +129,6 @@ function ensure_master_schema(PDO $pdo): void
     $reasons = [
         'www' => 'Website utama shared hosting',
         'edu' => 'Aplikasi Eduvay eksisting (shared hosting)',
-        'emodul' => 'Aplikasi eModul eksisting (shared hosting)',
         'vps' => 'Eduvay LMS Laravel Octane (VPS port 8000)',
         'absen-vps' => 'Warukulon Absensi (VPS port 8001)',
         'ws-vps' => 'Eduvay Realtime WebSocket (VPS port 3002)',
@@ -202,6 +202,42 @@ function log_activity(
         $message,
         client_ip(),
     ]);
+
+    prune_deploy_logs($pdo);
+}
+
+/**
+ * Pangkas deploy_logs lama agar ukuran database pusat tetap terkendali.
+ * Menghapus baris lebih tua dari $maxDays hari (UTC) dan memangkas bila
+ * total baris melebihi $maxRows (menyisakan baris terbaru).
+ */
+function prune_deploy_logs(
+    PDO $pdo,
+    int $maxDays = WEBSAAS_LOG_RETENTION_DAYS,
+    int $maxRows = WEBSAAS_LOG_MAX_ROWS
+): int {
+    $deleted = 0;
+
+    if ($maxDays > 0) {
+        $cutoffUtc = gmdate('Y-m-d H:i:s', time() - ($maxDays * 86400));
+        $delAge = $pdo->prepare('DELETE FROM deploy_logs WHERE created_at < ?');
+        $delAge->execute([$cutoffUtc]);
+        $deleted += $delAge->rowCount();
+    }
+
+    if ($maxRows > 0) {
+        $hasOverflow = $pdo->prepare('SELECT 1 FROM deploy_logs ORDER BY id DESC LIMIT 1 OFFSET ?');
+        $hasOverflow->execute([$maxRows]);
+        if ($hasOverflow->fetchColumn() !== false) {
+            $delCap = $pdo->prepare(
+                'DELETE FROM deploy_logs WHERE id NOT IN (SELECT id FROM deploy_logs ORDER BY id DESC LIMIT ?)'
+            );
+            $delCap->execute([$maxRows]);
+            $deleted += $delCap->rowCount();
+        }
+    }
+
+    return $deleted;
 }
 
 function get_setting(PDO $pdo, string $key, string $default = ''): string

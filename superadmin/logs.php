@@ -31,6 +31,10 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $logs = $stmt->fetchAll();
 
+$totalLogs = (int) $pdo->query('SELECT COUNT(*) FROM deploy_logs')->fetchColumn();
+$retentionDays = WEBSAAS_LOG_RETENTION_DAYS;
+$retentionMaxRows = number_format(WEBSAAS_LOG_MAX_ROWS, 0, ',', '.');
+
 sa_render_head('Log Aktivitas');
 sa_render_shell_start('logs', 'Log Aktivitas', $user);
 ?>
@@ -38,7 +42,7 @@ sa_render_shell_start('logs', 'Log Aktivitas', $user);
 <div class="page-head">
   <div>
     <h1>Log Deploy &amp; Aktivitas Sistem</h1>
-    <p>Menampilkan 150 catatan terbaru dari database pusat.</p>
+    <p>Menampilkan 150 catatan terbaru dari total <strong><?= number_format($totalLogs, 0, ',', '.') ?></strong> log tersimpan &middot; retensi otomatis maks. <strong><?= $retentionDays ?> hari</strong> / <strong><?= $retentionMaxRows ?> baris</strong>.</p>
   </div>
 </div>
 

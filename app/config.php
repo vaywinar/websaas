@@ -60,6 +60,10 @@ if (!defined('WEBSAAS_ROOT')) {
     define('WEBSAAS_DEFAULT_QUOTA_MB', (int) $cfg('default_quota_mb', 250));
     define('WEBSAAS_MAX_BACKUPS_KEEP', (int) $cfg('max_backups_keep', 5));
 
+    // Retensi otomatis tabel deploy_logs
+    define('WEBSAAS_LOG_RETENTION_DAYS', max(1, (int) $cfg('log_retention_days', 90)));
+    define('WEBSAAS_LOG_MAX_ROWS', max(100, (int) $cfg('log_max_rows', 5000)));
+
     // Keamanan login
     define('WEBSAAS_LOGIN_MAX_ATTEMPTS', (int) $cfg('login_max_attempts', 5));
     define('WEBSAAS_LOGIN_LOCKOUT_SECONDS', (int) $cfg('login_lockout_seconds', 900));
@@ -81,7 +85,7 @@ if (!defined('WEBSAAS_ROOT')) {
     // Daftar default subdomain yang dilindungi agar tidak bentrok dengan layanan eksisting
     define('WEBSAAS_DEFAULT_RESERVED_SUBDOMAINS', [
         'www', 'panel', 'admin', 'administrator', 'api', 'app', 'saas', 'hub',
-        'edu', 'emodul', 'vps', 'absen', 'absen-vps', 'ws', 'ws-vps', 'realtime',
+        'edu', 'vps', 'absen', 'absen-vps', 'ws', 'ws-vps', 'realtime',
         'mail', 'webmail', 'smtp', 'imap', 'pop', 'cpanel', 'whm', 'ftp', 'sftp',
         'ns1', 'ns2', 'ns3', 'ns4', 'dns', 'cdn', 'static', 'assets', 'media',
         'status', 'monitor', 'staging', 'dev', 'test', 'localhost', 'root',
